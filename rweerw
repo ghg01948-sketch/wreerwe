@@ -1,0 +1,278 @@
+
+
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/Robojini/Tuturial_UI_Library/main/UI_Template_1"))()
+local Window = Library.CreateLib("Smilley", "RJTheme3")
+local player = game.Players.LocalPlayer
+local character = player.Character
+local i = 0
+local s = Instance.new("Highlight")
+local character = player.Character
+local SoulsSpawn = workspace:FindFirstChild("SoulsSpawn")
+local Tab = Window:NewTab("Main")
+
+
+
+local Section = Tab:NewSection("Basic Functions")
+
+
+
+
+Section:NewSlider("Speed Hack", "Adding Speed To Your Humanoid", 200, 0, function(s) -- 200 (Макс. значение) | 0 (Мин. значение)
+    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = s
+end)
+
+
+Section:NewButton("Highlight","Killing for 1 Second (Have BYpass)", function()
+while wait(0.2) do
+for i , obj in pairs(game.Players:GetChildren()) do
+	local ss = s:Clone()
+	ss.Name = "Highlight"
+	ss.FillColor = Color3.fromRGB(255, 0, 0)
+	ss.OutlineColor = Color3.fromRGB(255, 255, 255)
+	ss.Parent = obj.Character
+end
+end
+end)
+
+Section:NewButton("Hard Aim Raycast","P - On , L - Off", function()
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local RETICLE_RADIUS_STUDS = 20
+local SMOOTHNESS = 1
+local MAX_DISTANCE = 300
+
+local isEnabled = false
+local reticle = Instance.new("Frame")
+reticle.BackgroundTransparency = 1
+reticle.Size = UDim2.fromOffset(40, 40)
+reticle.Position = UDim2.new(0.5, -20, 0.5, -20)
+reticle.BorderSizePixel = 2
+reticle.BorderColor3 = Color3.fromRGB(255, 255, 255)
+reticle.AnchorPoint = Vector2.new(0.5, 0.5)
+reticle.Visible = false
+local screenGui = Instance.new("ScreenGui")
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+reticle.Parent = screenGui
+screenGui.Parent = player:WaitForChild("PlayerGui")
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if input.KeyCode == Enum.KeyCode.P then
+		isEnabled = true
+		reticle.Visible = true
+	elseif input.KeyCode == Enum.KeyCode.L then
+		isEnabled = false
+		reticle.Visible = false
+	end
+end)
+local currentTarget = nil
+RunService.RenderStepped:Connect(function()
+	if not isEnabled then return end
+	local character = player.Character
+	if not character or not character:FindFirstChild("Humanoid") or character.Humanoid.Health <= 0 then
+		currentTarget = nil
+		return
+	end
+	local hrp = character:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+	local viewport = camera.ViewportSize
+	local screenCenter = Vector2.new(viewport.X / 2, viewport.Y / 2)
+	local camPos = camera.CFrame.Position
+	local bestTarget = nil
+	local bestScore = math.huge
+	for _, otherPlayer in ipairs(Players:GetPlayers()) do
+		if otherPlayer == player or not otherPlayer.Character then continue end
+		local targetHRP = otherPlayer.Character:FindFirstChild("HumanoidRootPart")
+		local targetHumanoid = otherPlayer.Character:FindFirstChild("Humanoid")
+		if not (targetHRP and targetHumanoid and targetHumanoid.Health > 0) then continue end
+		local targetPos = targetHRP.Position
+		local toTarget = targetPos - camPos
+		local distance = toTarget.Magnitude
+		if distance > MAX_DISTANCE then continue end
+		local ray = Ray.new(camPos, toTarget)
+		local ignoreList = {player.Character}
+		local hitPart, hitPos = workspace:FindPartOnRayWithIgnoreList(ray, ignoreList)
+		if hitPart and (hitPos - camPos).Magnitude < distance - 2 then
+			continue
+		end
+		local screenPoint, onScreen = camera:WorldToViewportPoint(targetPos)
+		if not onScreen then continue end
+		local offset = (Vector2.new(screenPoint.X, screenPoint.Y) - screenCenter).Magnitude
+		local allowedRadius = (RETICLE_RADIUS_STUDS / distance) * (viewport.Y / 2) * 0.8
+		if offset <= allowedRadius then
+			if offset < bestScore then
+				bestScore = offset
+				bestTarget = targetHRP
+			end
+		end
+	end
+	currentTarget = bestTarget
+	if currentTarget then
+		local targetPos = currentTarget.Position
+		local lookAtCFrame = CFrame.lookAt(camPos, targetPos)
+		camera.CFrame = camera.CFrame:Lerp(lookAtCFrame, 1 / SMOOTHNESS)
+		reticle.BorderColor3 = Color3.fromRGB(255, 0, 0)
+	else
+		reticle.BorderColor3 = Color3.fromRGB(255, 255, 255)
+	end
+end)
+end)
+
+Section:NewButton("Normall Aim Raycast","Killing for 1 Second (Have BYpass)", function()
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local RETICLE_RADIUS_STUDS = 10
+local SMOOTHNESS = 6
+local MAX_DISTANCE = 300
+
+local reticle = Instance.new("Frame")
+reticle.BackgroundTransparency = 1
+reticle.Size = UDim2.fromOffset(40, 40)
+reticle.Position = UDim2.new(0.5, -20, 0.5, -20)
+reticle.BorderSizePixel = 2
+reticle.BorderColor3 = Color3.fromRGB(255, 255, 255)
+reticle.AnchorPoint = Vector2.new(0.5, 0.5)
+local screenGui = Instance.new("ScreenGui")
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+reticle.Parent = screenGui
+screenGui.Parent = player:WaitForChild("PlayerGui")
+local currentTarget = nil
+RunService.RenderStepped:Connect(function()
+	local character = player.Character
+	if not character or not character:FindFirstChild("Humanoid") or character.Humanoid.Health <= 0 then
+		currentTarget = nil
+		return
+	end
+	local hrp = character:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+	local viewport = camera.ViewportSize
+	local screenCenter = Vector2.new(viewport.X / 2, viewport.Y / 2)
+	local camPos = camera.CFrame.Position
+	local bestTarget = nil
+	local bestScore = math.huge
+	for _, otherPlayer in ipairs(Players:GetPlayers()) do
+		if otherPlayer == player or not otherPlayer.Character then continue end
+		local targetHRP = otherPlayer.Character:FindFirstChild("HumanoidRootPart")
+		local targetHumanoid = otherPlayer.Character:FindFirstChild("Humanoid")
+		if not (targetHRP and targetHumanoid and targetHumanoid.Health > 0) then continue end
+		local targetPos = targetHRP.Position
+		local toTarget = targetPos - camPos
+		local distance = toTarget.Magnitude
+		if distance > MAX_DISTANCE then continue end
+		local ray = Ray.new(camPos, toTarget)
+		local ignoreList = {player.Character}
+		local hitPart, hitPos = workspace:FindPartOnRayWithIgnoreList(ray, ignoreList)
+		if hitPart and (hitPos - camPos).Magnitude < distance - 2 then
+			continue
+		end
+		local screenPoint, onScreen = camera:WorldToViewportPoint(targetPos)
+		if not onScreen then continue end
+		local offset = (Vector2.new(screenPoint.X, screenPoint.Y) - screenCenter).Magnitude
+		local allowedRadius = (RETICLE_RADIUS_STUDS / distance) * (viewport.Y / 2) * 0.8
+		if offset <= allowedRadius then
+			if offset < bestScore then
+				bestScore = offset
+				bestTarget = targetHRP
+			end
+		end
+	end
+	currentTarget = bestTarget
+	if currentTarget then
+		local targetPos = currentTarget.Position
+		local lookAtCFrame = CFrame.lookAt(camPos, targetPos)
+		camera.CFrame = camera.CFrame:Lerp(lookAtCFrame, 1 / SMOOTHNESS)
+		reticle.BorderColor3 = Color3.fromRGB(255, 0, 0)
+	else
+		reticle.BorderColor3 = Color3.fromRGB(255, 255, 255)
+	end
+end)
+end)
+
+Section:NewButton("Aim Assist (WH)","Killing for 1 Second (Have BYpass)", function()
+-- Aim Assist с визуальным прицелом (локальный скрипт)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local RETICLE_RADIUS_STUDS = 10         
+local SMOOTHNESS = 12                   
+local MAX_DISTANCE = 300                
+
+local reticle = Instance.new("Frame")
+reticle.BackgroundTransparency = 1
+reticle.Size = UDim2.fromOffset(40, 40)
+reticle.Position = UDim2.new(0.5, -20, 0.5, -20)
+reticle.BorderSizePixel = 2
+reticle.BorderColor3 = Color3.fromRGB(255, 255, 255)
+reticle.AnchorPoint = Vector2.new(0.5, 0.5)
+local screenGui = Instance.new("ScreenGui")
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+reticle.Parent = screenGui
+screenGui.Parent = player:WaitForChild("PlayerGui")
+local currentTarget = nil
+RunService.RenderStepped:Connect(function()
+	local character = player.Character
+	if not character or not character:FindFirstChild("Humanoid") or character.Humanoid.Health <= 0 then
+		currentTarget = nil
+		return
+	end
+	local hrp = character:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+	local viewport = camera.ViewportSize
+	local screenCenter = Vector2.new(viewport.X / 2, viewport.Y / 2)
+	local camPos = camera.CFrame.Position
+	local camLook = camera.CFrame.LookVector
+	local targetRadiusWorld = RETICLE_RADIUS_STUDS
+	local maxDistance = MAX_DISTANCE
+	local bestTarget = nil
+	local bestScore = math.huge
+	for _, otherPlayer in ipairs(Players:GetPlayers()) do
+		if otherPlayer ~= player and otherPlayer.Character then
+			local targetHRP = otherPlayer.Character:FindFirstChild("HumanoidRootPart")
+			local targetHumanoid = otherPlayer.Character:FindFirstChild("Humanoid")
+			if targetHRP and targetHumanoid and targetHumanoid.Health > 0 then
+				local toTarget = targetHRP.Position - camPos
+				local distance = toTarget.Magnitude
+				if distance > maxDistance then continue end
+				local screenPoint, onScreen = camera:WorldToViewportPoint(targetHRP.Position)
+				if not onScreen then continue end
+				local offset = (Vector2.new(screenPoint.X, screenPoint.Y) - screenCenter).Magnitude
+				local allowedRadius = (targetRadiusWorld / distance) * (viewport.Y / 2) * 0.8
+				if offset <= allowedRadius then
+					if offset < bestScore then
+						bestScore = offset
+						bestTarget = targetHRP
+					end
+				end
+			end
+		end
+	end
+	currentTarget = bestTarget
+	if currentTarget then
+		local targetPos = currentTarget.Position
+		local lookAtCFrame = CFrame.lookAt(camPos, targetPos)
+		camera.CFrame = camera.CFrame:Lerp(lookAtCFrame, 1 / SMOOTHNESS)
+		reticle.BorderColor3 = Color3.fromRGB(255, 0, 0)
+	else
+		reticle.BorderColor3 = Color3.fromRGB(255, 255, 255)
+	end
+end)
+end)
+
+
+
+
+
+
+
+
